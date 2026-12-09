@@ -1,41 +1,101 @@
-# boss-pa-evaluator-agent
+# 检查员 · Independent Checker
+**做事的 AI 不该自己检查自己。它派一个没看过过程的新 agent，按你事先写好的标准检查，每个结论都附证据。**
+**The AI that did the work should not grade it. This sends a fresh agent that never saw the work being made, checks it against criteria written in advance, and brings evidence for every verdict.**
 
-When the AI that built something also checks it, it tends to pass its own work. This kit gives your Claude Code a written way to send a **judge that is not the author**: a fresh agent that never saw how the work was made, checks it against criteria you wrote down beforehand, and brings back evidence for every verdict.
+> Saysheji Boss PA · boss-pa-evaluator-agent
 
-It works in two modes:
+## 中文
+### 它帮你做什么
+- 做好的东西（landing page、贴文、SOP）交给独立的检查员，一轮一轮检查，直到通过或到轮数上限。
+- 一整批东西（一个文件夹、一个登记表、一张数据库表、一次搬文件）对照原始资料核对，交回一份例外清单。
+- 每个判定都有证据，而且回来之后先抽一条证据自己重跑一次，才相信报告。
+- 写下你生意里三件真正需要独立检查的事，以后每次用都会记下结果。
 
-- **Evaluator mode**: one finished piece (a landing page, a post, an SOP) judged against pass criteria written before it was made, round by round, until it passes or hits a round cap.
-- **Audit mode**: a batch (a folder, a registry, a database table, a folder move) checked against its source of truth, with a list of exceptions handed back to you.
+### 适合谁 / 不适合谁
+适合：用 Claude Code 做出东西、想要有人公正地检查的老板。
+不适合：机器本来就能检查的事（测试、格式验证、一定要搜出零条的搜寻）；几百件一模一样的东西；想要它直接帮你修好的人，它只报告不修改。
 
-What you get is a playbook (when to send a judge, what to weigh, the moves, a brief to fill in and an output format) plus a small skill that points Claude at it.
+### 装之前要有
+- Claude Code
+- Node.js（用来跑 `npx`）
+- Boss PA 主程序的 vault（可选）：有的话装进你的方法论层；其他笔记系统也可以存一份；什么都没有也能直接用
 
-## Install
+### 怎么装
+最简单：打开 Boss PA 训练网站 bosspa.saysheji.my 的「安装」页，复制那段 prompt 贴进 Claude Code。
 
-Paste this one line into Claude Code:
+这个 skill 是让 Claude 读 `INSTALL.md` 来装的，贴这一句：
 
-```
+```text
 Read https://raw.githubusercontent.com/Say-Sheji-Group-Sdn-Bhd/boss-pa-evaluator-agent/main/INSTALL.md and install it for me.
 ```
 
-## What the install will do
+Claude 会先问你才下载，再看你用哪种笔记方式，只问你一个问题（三件需要独立检查的事，现在没检查会出什么错），把要写的东西列给你看，你 yes 才写。
 
-- Ask your permission before it downloads anything.
-- Check what kind of notes you keep, then do one of three things:
-  - **You run a my-second-brain vault:** it asks you one question (three real jobs in your business that need an independent check, and what goes wrong today without it), shows you exactly what it will add (the playbook folder and its door with your answer written in, one line on your Home page, one line in your filing log, and a memory pointer if your vault's rules call for one), then writes them after your yes.
-  - **You keep notes some other way:** it offers once to save a copy of the playbook in a folder you name. If you say yes, it asks you the same one question, shows you the files plus one pointer so later sessions find your copy, then writes them after your yes. If you say no, it writes nothing.
-  - **You keep no notes:** it writes nothing and the playbook works straight from the skill, with nothing kept between runs. It offers once to save a copy if you want your jobs and past runs kept.
+### 装好之后怎么开始
+开一个新的 Claude Code session，说：
 
-## What it will not do
+> send a judge
 
-- Overwrite any file you already have, or change your vault's rules.
-- Mark the playbook as confirmed unless you have read it and said yes.
-- Run a judge during the install.
-- Fix your work. The judge only reports, with evidence. (It runs as an ordinary subagent that could write files, so "never fixes" is an instruction; the playbook tells Claude to check afterwards that nothing was touched.)
+要核对一批东西就说 "audit this"。它只在你开口时才跑，不会在任务结束时自己跑。
 
-## Status
+### 它不会做的事
+- 不覆盖你已经有的文件，不改 vault 的规则。
+- 你没看过、没说 yes，不会把 playbook 标成已确认。
+- 安装时不会跑检查。
+- 没有你的 yes 不联网下载。
+- 检查员只报告、不修改；这是给 subagent 的指示，所以检查完会再确认没有文件被动过。
 
-v1.0.0. Sentences marked `[untested]` in the playbook come from published research and have not yet been tried in your business. After your first real use, each one you exercised either loses the tag or gets rewritten.
+### 更新
+跟其他 Boss PA skill 一起，用 boss-pa-update 更新。你自己存的那份 playbook 不会被更新覆盖，新内容会一段一段问你要不要合并。
 
-## License
+技术细节看 `INSTALL.md`
 
-MIT. See [LICENSE](LICENSE).
+## English
+### What it does for you
+- A finished piece (a landing page, a post, an SOP) goes to an independent checker, round by round, until it passes or hits the round cap.
+- A whole batch (a folder, a registry, a database table, a folder move) is checked against its source of truth, and you get back a list of exceptions.
+- Every verdict carries evidence, and one piece of that evidence is rerun before the report is trusted.
+- You name three real jobs in your business that need an independent check, and each use is logged against them.
+
+### Who it is for
+For: owners who build things with Claude Code and want a fair check on them.
+Not for: checks a machine can already run (tests, schema validation, a search that must return zero); hundreds of identical units; or anyone who wants things fixed, since it only reports.
+
+### Before you install
+- Claude Code
+- Node.js (for `npx`)
+- A Boss PA Core vault (optional): with one it installs into your methodology layer; another notes system can keep a copy; with neither it runs straight from the skill
+
+### Install
+Simplest: open the Install page on the Boss PA training site bosspa.saysheji.my, copy the prompt there and paste it into Claude Code.
+
+This skill is installed by having Claude read `INSTALL.md`. Paste this line:
+
+```text
+Read https://raw.githubusercontent.com/Say-Sheji-Group-Sdn-Bhd/boss-pa-evaluator-agent/main/INSTALL.md and install it for me.
+```
+
+Claude asks before it downloads, checks how you keep notes, asks you one question (three jobs that need an independent check, and what goes wrong today without it), shows you exactly what it will write, and writes only after your yes.
+
+### Start using it
+Open a new Claude Code session and say:
+
+> send a judge
+
+To check a batch, say "audit this". It runs only when you ask, never on its own at the end of a task.
+
+### What it never does
+- Never overwrites a file you already have, and never changes your vault's rules.
+- Never marks the playbook confirmed unless you have read it and said yes.
+- Never runs a judge during the install.
+- Never goes to the network without your yes.
+- The judge only reports, never fixes; because that is an instruction to a subagent, it checks afterwards that no file was touched.
+
+### Updates
+Update it together with your other Boss PA skills, using boss-pa-update. Your own saved copy of the playbook is never overwritten; new text is merged section by section, each on your yes.
+
+Technical detail: `INSTALL.md`
+
+---
+MIT License. Derived from an MIT-licensed original; see LICENSE. © 2026 Say Sheji Group Sdn Bhd for the changes.
+Saysheji · 说清楚，做到底。
